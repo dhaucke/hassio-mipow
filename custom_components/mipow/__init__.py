@@ -4,7 +4,6 @@ import asyncio
 import logging
 from datetime import timedelta
 
-import async_timeout
 from bleak.exc import BleakError
 from homeassistant.components import bluetooth
 from homeassistant.components.bluetooth.match import ADDRESS, BluetoothCallbackMatcher
@@ -43,6 +42,11 @@ async def async_setup_entry(
         change: bluetooth.BluetoothChange,
     ) -> None:
         _LOGGER.debug("_async_update_mipow %s", service_info)
+        # Nur verbindungsfähiges Gerät übernehmen (nicht jedes Advertisement)
+        if device := bluetooth.async_ble_device_from_address(
+            hass, address.upper(), True
+        ):
+            mipow.set_ble_device(device)
 
     entry.async_on_unload(
         bluetooth.async_register_callback(
@@ -77,7 +81,7 @@ async def async_setup_entry(
         raise
 
     try:
-        async with async_timeout.timeout(30):
+        async with asyncio.timeout(30):
             await startup_event.wait()
     except asyncio.TimeoutError as ex:
         raise ConfigEntryNotReady(

@@ -76,6 +76,10 @@ class MiPow:
         self._update_counter: int = 0
         self._rssi: int | None = initial_rssi
 
+    def set_ble_device(self, device: BLEDevice) -> None:
+        """Aktuelles BLE-Gerät übernehmen (Adapter-/Proxy-Wechsel)."""
+        self._device = device
+
     @property
     def address(self) -> str:
         return self._device.address
